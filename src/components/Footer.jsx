@@ -1,12 +1,14 @@
-import React from 'react';
-// import './Footer.css';
+import { profile } from '../data/resume'
 
-const Footer = () => {
+export default function Footer() {
+  const year = new Date().getFullYear()
+
   return (
-    <footer>
-      <p>© 2024 Your Name | <a href="#">GitHub</a> | <a href="#">LinkedIn</a></p>
+    <footer className="footer">
+      <div className="container footer__inner">
+        <p>© {year} {profile.name}. All rights reserved.</p>
+        <p>Built with React</p>
+      </div>
     </footer>
-  );
-};
-
-export default Footer;
+  )
+}

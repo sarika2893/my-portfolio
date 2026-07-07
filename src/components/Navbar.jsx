@@ -1,45 +1,73 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import styled from 'styled-components';
+import { useEffect, useState } from 'react'
+import { navLinks } from '../data/resume'
 
-const Navbar = () => (
-  <Nav>
-    <Logo>MyPortfolio</Logo>
-    <Menu>
-      <Link to="/">Home</Link>
-      <Link to="/projects">Projects</Link>
-      <Link to="/skills">Skills</Link>
-      <Link to="/contact">Contact</Link>
-    </Menu>
-  </Nav>
-);
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
 
-const Nav = styled.nav`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 2rem;
-  background: #20232a;
-  color: #61dafb;
-  position: relative;
-  z-index: 10;
-`;
+  useEffect(() => {
+    const offset = 120
 
-const Logo = styled.h1`
-  font-size: 1.5rem;
-`;
+    const updateActiveSection = () => {
+      setScrolled(window.scrollY > 40)
 
-const Menu = styled.div`
-  display: flex;
-  gap: 1rem;
+      if (window.scrollY < 200) {
+        setActiveSection('')
+        return
+      }
 
-  a {
-    color: white;
-    text-decoration: none;
-    &:hover {
-      color: #61dafb;
+      let current = navLinks[0].id
+      for (const { id } of navLinks) {
+        const section = document.getElementById(id)
+        if (section && section.offsetTop - offset <= window.scrollY) {
+          current = id
+        }
+      }
+      setActiveSection(current)
     }
-  }
-`;
 
-export default Navbar;
+    updateActiveSection()
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+    return () => window.removeEventListener('scroll', updateActiveSection)
+  }, [])
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    setMenuOpen(false)
+  }
+
+  return (
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+      <div className="container navbar__inner">
+        <button className="navbar__brand" onClick={() => scrollTo('hero')}>
+          <span className="navbar__logo">SC</span>
+          <span className="navbar__name">Sarika Chavan</span>
+        </button>
+
+        <button
+          className={`navbar__toggle ${menuOpen ? 'is-open' : ''}`}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <nav className={`navbar__links ${menuOpen ? 'is-open' : ''}`}>
+          {navLinks.map((link) => (
+            <button
+              key={link.id}
+              className={activeSection === link.id ? 'is-active' : ''}
+              onClick={() => scrollTo(link.id)}
+              aria-current={activeSection === link.id ? 'true' : undefined}
+            >
+              {link.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </header>
+  )
+}
